@@ -16,7 +16,11 @@ jobs:
           gradle-version: 9.8.0
       - name: Zbuduj moda
         working-directory: rubycolosseum
-        run: gradle build --no-daemon
+        run: gradle build --no-daemon > build.log 2>&1
+      - name: Pokaz bledy
+        if: failure()
+        working-directory: rubycolosseum
+        run: grep -B1 -A3 "error:" build.log | head -250 || tail -80 build.log
       - uses: actions/upload-artifact@v4
         with:
           name: rubycolosseum-jar
